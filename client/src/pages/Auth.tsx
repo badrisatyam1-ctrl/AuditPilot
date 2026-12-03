@@ -96,6 +96,15 @@ export default function Auth() {
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
+    // OAuth navigation can be restored from the browser back/forward cache.
+    // The page is interactive again in that case, so do not leave the sign-in
+    // button disabled with its stale loading state.
+    const resetLoading = () => setIsLoading(false);
+    window.addEventListener("pageshow", resetLoading);
+    return () => window.removeEventListener("pageshow", resetLoading);
+  }, []);
+
+  useEffect(() => {
     // Immediate redirect based on localStorage
     if (localStorage.getItem("authenticated") === "true") {
       setLocation("/app");
